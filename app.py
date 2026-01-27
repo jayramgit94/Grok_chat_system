@@ -32,6 +32,7 @@ app = Flask(__name__)
 app.secret_key = FLASK_SECRET_KEY or "dev"
 
 MEMORY_PATH = Path(__file__).parent / "memory.json"
+IN_MEMORY_STORE = {}
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -158,6 +159,8 @@ def detect_intent(text: str) -> str:
 # ======================================================
 
 def _read_memory():
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        return IN_MEMORY_STORE
     if not MEMORY_PATH.exists():
         return {}
     try:
@@ -167,6 +170,10 @@ def _read_memory():
         return {}
 
 def _write_memory(data):
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        IN_MEMORY_STORE.clear()
+        IN_MEMORY_STORE.update(data)
+        return
     try:
         with open(MEMORY_PATH, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
