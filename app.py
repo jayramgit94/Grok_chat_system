@@ -15,15 +15,21 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 SERP_API_KEY = os.getenv("SERP_API_KEY")
 FLASK_SECRET_KEY = os.getenv("FLASK_SECRET_KEY")
 
-if not all([GROQ_API_KEY, SERP_API_KEY, FLASK_SECRET_KEY]):
-    raise RuntimeError("Missing environment variables")
+MISSING_ENV = [
+    k for k, v in {
+        "GROQ_API_KEY": GROQ_API_KEY,
+        "SERP_API_KEY": SERP_API_KEY,
+        "FLASK_SECRET_KEY": FLASK_SECRET_KEY,
+    }.items()
+    if not v
+]
 
 # ======================================================
 # APP SETUP
 # ======================================================
 
 app = Flask(__name__)
-app.secret_key = FLASK_SECRET_KEY
+app.secret_key = FLASK_SECRET_KEY or "dev"
 
 MEMORY_PATH = Path(__file__).parent / "memory.json"
 
@@ -262,6 +268,12 @@ def ask():
     query = data.get("question", "").strip()
     web_search_override = data.get("web_search")
     detail_pref = data.get("detail", "concise")
+
+    if MISSING_ENV:
+        return jsonify({
+            "answer": "Server configuration error. Please set GROQ_API_KEY, SERP_API_KEY, and FLASK_SECRET_KEY in Vercel and redeploy.",
+            "sources": []
+        })
 
     if not query:
         return jsonify({"answer": "Please ask a question."})
