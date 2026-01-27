@@ -703,10 +703,6 @@
             <span class="chip-icon">🔗</span>
             <span class="chip-label">Sources</span>
           </button>
-          <button class="chip-btn" data-panel="settings" role="tab">
-            <span class="chip-icon">⚙️</span>
-            <span class="chip-label">Settings</span>
-          </button>
         </div>
 
         <div class="sidebar-panel" id="sidebarPanel">
@@ -715,12 +711,6 @@
           </div>
           <div class="panel-list" id="savedList" hidden></div>
           <div class="panel-list" id="sourcesList" hidden></div>
-          <div class="panel-list" id="settingsList" hidden>
-            <div class="panel-item">Sound effects: Off</div>
-            <div class="panel-item">Auto-save memory: On</div>
-            <div class="panel-item" id="sidebarWeb">Web search: Auto</div>
-            <div class="panel-item" id="sidebarDetail">Detail: Concise</div>
-          </div>
         </div>
       </aside>
 
@@ -795,13 +785,10 @@
       const historyList = document.getElementById("historyList");
       const savedList = document.getElementById("savedList");
       const sourcesList = document.getElementById("sourcesList");
-      const settingsList = document.getElementById("settingsList");
       const composer = document.querySelector(".composer");
       const menuBtn = document.getElementById("menuBtn");
       const sidebar = document.getElementById("sidebar");
       const mobileOverlay = document.getElementById("mobileOverlay");
-      const sidebarWeb = document.getElementById("sidebarWeb");
-      const sidebarDetail = document.getElementById("sidebarDetail");
 
       const placeholders = [
         "Ask anything…",
@@ -833,14 +820,6 @@
         statusText.textContent = text;
       }
 
-      function updateSidebarSettings() {
-        if (sidebarWeb) {
-          sidebarWeb.textContent = `Web search: ${webToggle.checked ? "On" : "Off"}`;
-        }
-        if (sidebarDetail) {
-          sidebarDetail.textContent = `Detail: ${detailToggle.checked ? "Detailed" : "Concise"}`;
-        }
-      }
 
       function autoGrow() {
         input.style.height = "auto";
@@ -865,7 +844,7 @@
             .forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           const panel = btn.dataset.panel;
-          [historyList, savedList, sourcesList, settingsList].forEach((el) => {
+          [historyList, savedList, sourcesList].forEach((el) => {
             el.hidden = el.id !== panel + "List";
           });
         });
@@ -895,9 +874,6 @@
 
       mobileOverlay.addEventListener("click", closeMobileSidebar);
 
-      webToggle.addEventListener("change", updateSidebarSettings);
-      detailToggle.addEventListener("change", updateSidebarSettings);
-      updateSidebarSettings();
 
       function escapeHtml(str) {
         return str
